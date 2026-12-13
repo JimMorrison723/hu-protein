@@ -6,38 +6,51 @@
   <title>Magyar Görög Joghurt Katalógus - Fehérje Összehasonlítás</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; padding: 20px; max-width: 1800px; margin: 0 auto; background: #fafafa; }
-    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #1a1a1a; }
-    .subtitle { color: #666; margin-bottom: 1.5rem; font-size: 0.95rem; }
-    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
-    select, input[type="text"] { padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; background: white; }
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220; --card: #131e33; --card-head: #0e1829;
+      --text: #e8eef7; --muted: #9fb0c9; --border: #263650;
+      --primary: #7aa5ff; --accent: #34d399;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.25);
+    }
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; padding: 20px; max-width: 1800px; margin: 0 auto; background: var(--bg); color: var(--text); }
+    a { color: var(--primary); }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent); outline-offset: 2px; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--text); letter-spacing: -.01em; }
+    .subtitle { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; max-width: 90ch; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
+    select, input[type="text"] { padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--card-head); color: var(--text); min-height: 40px; }
+    select:focus, input[type="text"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
     select { min-width: 180px; }
     input[type="text"] { flex: 1; min-width: 200px; }
-    .stats { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #555; margin-bottom: 1rem; flex-wrap: wrap; }
-    table { width: 100%; min-width: 1500px; border-collapse: collapse; font-size: 0.8rem; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; }
-    th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #eee; }
-    th { background: #f5f5f5; font-weight: 600; color: #333; cursor: pointer; user-select: none; white-space: nowrap; }
-    th:hover { background: #eee; }
-    th[data-col="ftPerProtein"] { background: #e3f2fd; color: #1565c0; }
-    th[data-col="ftPerProtein"]:hover { background: #d5eaf8; }
+    .stats { display: flex; gap: 1.5rem; font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; flex-wrap: wrap; }
+    .stats span { font-variant-numeric: tabular-nums; }
+    .legend { color: var(--muted) !important; }
+    table { width: 100%; min-width: 1500px; border-collapse: collapse; font-size: 0.8rem; background: var(--card); color: var(--text); }
+    th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--card-head); font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+    th:hover { color: var(--text); }
+    th[data-col="ftPerProtein"] { background: rgba(52,211,153,.14); color: var(--accent); }
+    th[data-col="ftPerProtein"]:hover { background: rgba(52,211,153,.22); }
     th.sorted-asc::after { content: " ▲"; }
     th.sorted-desc::after { content: " ▼"; }
-    tr:hover { background: #fafafa; }
+    tr:hover td { background: rgba(255,255,255,.03); }
     td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .high-protein { background: #e8f5e9 !important; font-weight: 600; }
-    .best-value { background: #e3f2fd !important; font-weight: 600; color: #1565c0; }
-    .source { font-size: 0.7rem; color: #888; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .high-protein { background: rgba(52,211,153,.12) !important; font-weight: 600; }
+    .best-value { background: rgba(122,165,255,.16) !important; font-weight: 600; color: #bcd2ff; }
+    .source { font-size: 0.7rem; color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .source:hover { color: var(--primary); }
     .type-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; }
-    .type-greek { background: #e3f2fd; color: #1565c0; }
-    .type-high-protein { background: #e8f5e9; color: #2e7d32; }
-    .type-fruit { background: #fff3e0; color: #e65100; }
-    .type-natural { background: #f3e5f5; color: #7b1fa2; }
-    .type-lactose-free { background: #e0f2f1; color: #00695c; }
-    .loading { text-align: center; padding: 3rem; color: #666; }
-    .error { text-align: center; padding: 2rem; color: #c62828; background: #ffebee; border-radius: 8px; margin-bottom: 1rem; }
-    .table-scroll { width: 100%; overflow-x: auto; }
-    .nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; background: white; color: #1a1a1a; text-decoration: none; font-weight: 500; transition: border-color 150ms, background 150ms; }
-    .nav-link:hover { border-color: #1565c0; background: #f5f5f5; color: #1565c0; }
+    .type-greek { background: rgba(122,165,255,.18); color: #a9c4ff; }
+    .type-high-protein { background: rgba(52,211,153,.16); color: #6ee7b7; }
+    .type-fruit { background: rgba(251,191,36,.16); color: #fcd34d; }
+    .type-natural { background: rgba(216,180,254,.16); color: #d8b4fe; }
+    .type-lactose-free { background: rgba(45,212,191,.16); color: #5eead4; }
+    .loading { text-align: center; padding: 3rem; color: var(--muted); }
+    .error { text-align: center; padding: 2rem; color: #fca5a5; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); border-radius: 8px; margin-bottom: 1rem; }
+    .table-scroll { width: 100%; overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--card); color: var(--text); text-decoration: none; font-weight: 500; transition: border-color 150ms, background 150ms; }
+    .nav-link:hover { border-color: var(--primary); color: var(--primary); }
   </style>
 </head>
 <body>
@@ -78,9 +91,9 @@
     <span id="bestValueStat"></span>
   </div>
 
-  <div class="legend" style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.5rem; font-size:0.8rem; color:#555;">
-    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:#e8f5e9; border:1px solid #c8e6c9; border-radius:2px;"></span> Zöld háttér: ≥ 8 g fehérje / 100 g</span>
-    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:#e3f2fd; border:1px solid #bbdefb; border-radius:2px;"></span> Kék háttér: Legjobb ár/fehérje (legalacsonyabb Ft/g)</span>
+  <div class="legend" style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.5rem; font-size:0.8rem; color:var(--muted);">
+    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:rgba(52,211,153,.35); border:1px solid rgba(52,211,153,.5); border-radius:2px;"></span> Zöld háttér: ≥ 8 g fehérje / 100 g</span>
+    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:rgba(122,165,255,.35); border:1px solid rgba(122,165,255,.5); border-radius:2px;"></span> Kék háttér: Legjobb ár/fehérje (legalacsonyabb Ft/g)</span>
   </div>
   
   <div id="error" class="error" style="display:none;"></div>
