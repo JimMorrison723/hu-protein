@@ -43,6 +43,8 @@
   .lede { color: var(--muted); font-size: .95rem; }
   details.disclaimer summary { cursor: pointer; font-size: .82rem; color: var(--muted); font-weight: 600; }
   details.disclaimer p { font-size: .82rem; color: var(--muted); margin-top: 6px; max-width: 72ch; }
+  details.guide ul { margin: 6px 0 0 18px; font-size: .82rem; color: var(--muted); max-width: 72ch; display: flex; flex-direction: column; gap: 4px; }
+  details.guide b { color: var(--text); }
 
   /* ---------- vezérlősáv ---------- */
   .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; }
@@ -103,6 +105,7 @@
   .section-head h2 { font-size: 1.15rem; }
   .section-head p { color: var(--muted); font-size: .88rem; }
   .section-head .best-line { color: var(--accent); font-weight: 600; font-size: .85rem; }
+  .section-head .lean-line { color: var(--muted); font-size: .85rem; }
   .table-wrapper { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
   table { width: 100%; min-width: 1240px; border-collapse: separate; border-spacing: 0; font-size: .86rem; }
   th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: left; }
@@ -190,6 +193,16 @@
         <summary>Miről szól ez az oldal, és mire figyelj vásárlás előtt?</summary>
         <p>Az árak ellenőrzési dátuma (2025.01.15.) csak az árat igazolja; bolt, terület és akció szerint eltérhetnek. Mielőtt vásárolsz, ellenőrizd a csomagolást és a gyártói oldalt. Csak porok szerepelnek itt – fehérjeszeletek és ready-to-drink italok nem.</p>
       </details>
+      <details class="disclaimer guide">
+        <summary>Hogyan válassz minőséget?</summary>
+        <ul>
+          <li><b>Fehérje/100 g ≠ minőség.</b> Csak a töménységet mutatja (izolátum 87–90 g, koncentrátum 72–80 g).</li>
+          <li><b>Diétánál a kcal/100 g fehérje számít:</b> minél alacsonyabb, annál kevesebb kalóriából jön ugyanannyi fehérje. Az „Oszlopok → Minőség” készletben bekapcsolható.</li>
+          <li><b>Napi cél:</b> kb. 1,6–2,2 g fehérje testsúly-kg-onként, étellel együtt. A por ezt pótolja ki kényelmesen, adagonként ~25 g fehérjével.</li>
+          <li><b>Tolerancia:</b> laktózérzékenységnél izolátum vagy clear a biztosabb. Hidrolizát és clear nem bizonyítottan jobb izomra – az áruk és az ízük miatt drágábbak.</li>
+          <li><b>Címke:</b> az Informed Sport tanúsítás bevizsgált tételt jelent. Intő jel, ha olcsó aminosavak állnak az összetevők elején (felhígított/albumín fehérje).</li>
+        </ul>
+      </details>
     </div>
     <a href="index.html" class="back-link">← Görög joghurt katalógus</a>
   </header>
@@ -225,6 +238,7 @@
           <option value="ftPerKg-asc">Ft/kg por (olcsó → drága)</option>
           <option value="protein_per_100g-desc">Fehérje/100 g (max → min)</option>
           <option value="energy_kcal_per_100g-asc">Kalória (min → max)</option>
+          <option value="kcalPer100gProtein-asc">Kcal/100 g fehérje (min → max)</option>
           <option value="carbs_per_100g-asc">Szénhidrát (min → max)</option>
           <option value="fat_per_100g-asc">Zsír (min → max)</option>
           <option value="price_huf-asc">Ár (olcsó → drága)</option>
@@ -238,6 +252,7 @@
           <div class="preset-row" role="group" aria-label="Oszlopkészletek">
             <button type="button" class="btn" data-preset="basic">Alap nézet</button>
             <button type="button" class="btn" data-preset="price">Ár-fókusz</button>
+            <button type="button" class="btn" data-preset="quality">Minőség</button>
             <button type="button" class="btn" data-preset="full">Összes oszlop</button>
           </div>
           <div id="colPanelBody"></div>
@@ -257,6 +272,7 @@
         <li><span class="sw" style="background:var(--accent-bg)"></span> Zöld sor: legjobb Ft/100 g fehérje az adott típusban</li>
         <li><span class="sw" style="background:var(--accent)"></span> Zöld ár a boltlistában: legalacsonyabb ár ugyanarra a termékre</li>
         <li>„Saját márka”: a bolt saját terméke (pl. GymBeam a GymBeamnél)</li>
+        <li>Kcal/100 g fehérje: ennyi kalóriát viszel be 100 g fehérjéért – diétánál az alacsonyabb a jobb</li>
       </ul>
       <p>Az árakat a forráslinken ellenőrizheted minden sorban.</p>
     </footer>
@@ -275,7 +291,7 @@ const TYPE_ORDER = [
   { key: 'clear', label: 'Clear Whey', desc: 'Hidrolizált izolátum, ital-szerű, savas ízzel' },
   { key: 'gainer', label: 'Gainer', desc: 'Magas szénhidráttartalom, kalóriatöbbletre' },
 ];
-const NUMERIC = ['protein_per_100g','carbs_per_100g','sugars_per_100g','fat_per_100g','energy_kcal_per_100g','salt_per_100g','serving_size_g','protein_per_serving_g','package_size_g','price_huf','ftPer100gProtein','ftPerKg'];
+const NUMERIC = ['protein_per_100g','carbs_per_100g','sugars_per_100g','fat_per_100g','energy_kcal_per_100g','salt_per_100g','serving_size_g','protein_per_serving_g','package_size_g','price_huf','ftPer100gProtein','ftPerKg','kcalPer100gProtein'];
 const COLUMN_GROUPS = [
   { id: 'basic', label: 'Alap adatok', cols: [
     { key: 'brand', label: 'Márka', visible: true, pinned: true },
@@ -290,6 +306,7 @@ const COLUMN_GROUPS = [
     { key: 'sugars_per_100g', label: 'Cukor (g)', visible: false, numeric: true },
     { key: 'fat_per_100g', label: 'Zsír (g)', visible: true, numeric: true },
     { key: 'energy_kcal_per_100g', label: 'kcal', visible: false, numeric: true },
+    { key: 'kcalPer100gProtein', label: 'kcal/100 g fehérje', visible: false, numeric: true },
     { key: 'salt_per_100g', label: 'Só (g)', visible: false, numeric: true },
   ]},
   { id: 'serving', label: 'Adag és kiszerelés', cols: [
@@ -322,6 +339,7 @@ const COLS_STORAGE_KEY = 'kiegeszitok-cols-v2';
 const PRESETS = {
   basic: null, // az alapértelmezett látható készlet
   price: ['brand','product','protein_per_100g','package_size_g','price_huf','ftPer100gProtein','ftPerKg','store_list'],
+  quality: ['brand','product','protein_per_100g','energy_kcal_per_100g','kcalPer100gProtein','carbs_per_100g','fat_per_100g','lactose_free','vegan','certifications','ftPer100gProtein'],
   full: 'all',
 };
 const DEFAULT_VISIBLE = ALL_COLUMNS.filter(c => c.visible).map(c => c.key);
@@ -362,7 +380,8 @@ function parseCSVText(text) {
   const headers = rows[0].map(h => h.trim());
   return rows.slice(1).filter(r => r.some(c => c.trim() !== '')).map(vals => {
     const r = {}; headers.forEach((h, i) => r[h] = (vals[i] || '').trim());
-    const price = parseFloat(r.price_huf), protein = parseFloat(r.protein_per_100g), size = parseFloat(r.package_size_g);
+    const price = parseFloat(r.price_huf), protein = parseFloat(r.protein_per_100g), size = parseFloat(r.package_size_g), kcal = parseFloat(r.energy_kcal_per_100g);
+    r.kcalPer100gProtein = (!isNaN(kcal) && protein > 0) ? kcal / protein * 100 : null;
     if (!isNaN(price) && protein > 0 && size > 0) {
       r.ftPer100gProtein = price / (protein / 100 * size) * 100;
       r.ftPerKg = price / (size / 1000);
@@ -429,6 +448,7 @@ function cellHTML(row, col) {
     case 'package_size_g': { const v = numVal(row, col.key); return v == null ? '—' : Number(v).toLocaleString('hu-HU') + ' g'; }
     case 'price_huf': return fmtFt(numVal(row, col.key));
     case 'ftPer100gProtein': case 'ftPerKg': { const v = numVal(row, col.key); return v == null ? '—' : `<span class="ft-protein">${fmtFtPer(v)}</span>`; }
+    case 'kcalPer100gProtein': { const v = numVal(row, col.key); return v == null ? '—' : Number(v).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' kcal'; }
     case 'store_list': return storeListHTML(row.product);
     case 'ingredients': return `<span class="clamp" title="${esc(row.ingredients || '')}">${esc(row.ingredients || 'Nincs megadva')}</span>`;
     case 'lactose_free': case 'vegan': return row[col.key] === 'Igaz' ? '<span class="pill lf">Igen</span>' : '—';
@@ -457,6 +477,9 @@ function renderSection(typeInfo) {
   const withPrice = filtered.filter(r => r.ftPer100gProtein != null);
   const best = withPrice.length ? Math.min(...withPrice.map(r => r.ftPer100gProtein)) : null;
   const bestRow = withPrice.find(r => r.ftPer100gProtein === best);
+  const withKcal = filtered.filter(r => r.kcalPer100gProtein != null);
+  const lean = withKcal.length ? Math.min(...withKcal.map(r => r.kcalPer100gProtein)) : null;
+  const leanRow = withKcal.find(r => r.kcalPer100gProtein === lean);
   const cols = visibleCols();
   const isActive = activeType === 'all' || activeType === typeInfo.key;
   let body;
@@ -481,6 +504,7 @@ function renderSection(typeInfo) {
       <h2 id="h-${typeInfo.key}">${esc(typeInfo.label)} <span style="color:var(--muted);font-weight:400;font-size:.9rem">(${sorted.length} termék)</span></h2>
       <p>${esc(typeInfo.desc)}</p>
       ${best != null ? `<p class="best-line">Legjobb Ft/100 g fehérje: ${fmtFtPer(best)} (${esc(bestRow.product)} – ${esc(bestRow.flavor)})</p>` : ''}
+      ${lean != null ? `<p class="lean-line">Legkevesebb kcal 100 g fehérjére: ${Number(lean).toLocaleString('hu-HU', { maximumFractionDigits: 0 })} kcal (${esc(leanRow.product)} – ${esc(leanRow.flavor)})</p>` : ''}
     </div>
     <div class="table-wrapper"><table>
       <thead><tr>${cols.map(c => {
