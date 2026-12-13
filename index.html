@@ -53,10 +53,10 @@
     </select>
     <input type="text" id="searchInput" placeholder="Keresés márka, termék név szerint...">
     <select id="sortSelect">
+      <option value="ftPerProtein-asc" selected>Ft/g fehérje (olcsó → drága)</option>
+      <option value="ftPerProtein-desc">Ft/g fehérje (drága → olcsó)</option>
       <option value="protein-desc">Fehérje csökkenő (max → min)</option>
       <option value="protein-asc">Fehérje növekvő (min → max)</option>
-      <option value="ftPerProtein-asc">Ft/g fehérje (olcsó → drága)</option>
-      <option value="ftPerProtein-desc">Ft/g fehérje (drága → olcsó)</option>
       <option value="calories-asc">Kalória növekvő</option>
       <option value="calories-desc">Kalória csökkenő</option>
       <option value="fat-asc">Zsír növekvő</option>
@@ -73,6 +73,11 @@
     <span id="maxProteinStat"></span>
     <span id="avgProteinStat"></span>
     <span id="bestValueStat"></span>
+  </div>
+
+  <div class="legend" style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.5rem; font-size:0.8rem; color:#555;">
+    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:#e8f5e9; border:1px solid #c8e6c9; border-radius:2px;"></span> Zöld háttér: ≥ 8 g fehérje / 100 g</span>
+    <span style="display:flex; align-items:center; gap:0.4rem;"><span style="display:inline-block; width:12px; height:12px; background:#e3f2fd; border:1px solid #bbdefb; border-radius:2px;"></span> Kék háttér: Legjobb ár/fehérje (legalacsonyabb Ft/g)</span>
   </div>
   
   <div id="error" class="error" style="display:none;"></div>
@@ -109,7 +114,7 @@
 <script>
 const CSV_URL = 'products.csv';
 let allRows = [];
-let currentSort = { col: 'protein_g', dir: 'desc' };
+let currentSort = { col: 'ftPerProtein', dir: 'asc' };
 
 async function loadCSV() {
   try {
@@ -144,7 +149,7 @@ function parseCSV(text) {
     const protein = parseFloat(row.protein_g);
     const size = packageGrams(row.package_size_g);
     row.package_grams = size;
-    if (row.price_checked_at && !isNaN(price) && !isNaN(protein) && !isNaN(size) && protein > 0 && size > 0) {
+    if (!isNaN(price) && !isNaN(protein) && !isNaN(size) && protein > 0 && size > 0) {
       const totalProtein = protein / 100 * size;
       row.ftPerProtein = (price / totalProtein).toFixed(2);
     } else {
