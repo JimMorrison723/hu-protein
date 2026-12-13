@@ -1,6 +1,6 @@
 > ⚠️ **Warning:** This is a vibe-coded test repository with static sample data. No live data crawling, scraping, or automated price/nutrition verification functionality exists.
 
-# Magyar Görög Joghurt Katalógus & Fehérje Etrendkiegészítők
+# Magyar Görög Joghurt Katalógus & Fehérje étrendkiegészítők
 
 Two pages in this repo:
 
