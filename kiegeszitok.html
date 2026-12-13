@@ -9,7 +9,7 @@
   :root {
     --bg: #f6f7f9; --card: #fff; --text: #17202b; --muted: #667085;
     --border: #e2e6ec; --primary: #1d4ed8; --primary-soft: #e8effd;
-    --accent: #047857; --accent-bg: #e6f6ef; --warn: #b45309; --warn-bg: #fdf3e3;
+    --accent: #047857; --accent-bg: #e6f6ef; --warn: #b45309; --warn-bg: #fdf3e3; --danger: #b91c1c; --danger-bg: #fdecec;
     --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
     --radius: 12px; --radius-sm: 8px;
     --t-con-bg:#e3ecfd; --t-con-fg:#1e40af; --t-iso-bg:#dcf4e7; --t-iso-fg:#065f46;
@@ -21,7 +21,7 @@
     :root {
       --bg: #0d1522; --card: #16213a; --text: #eef2f8; --muted: #9aa8bd;
       --border: #2a3a56; --primary: #7aa5ff; --primary-soft: #1e3465;
-      --accent: #34d399; --accent-bg: #0b3d2c; --warn: #fbbf24; --warn-bg: #4a3208;
+      --accent: #34d399; --accent-bg: #0b3d2c; --warn: #fbbf24; --warn-bg: #4a3208; --danger: #f87171; --danger-bg: #4a1518;
       --shadow: 0 1px 2px rgba(0,0,0,.4);
       --t-con-bg:#1b2c55; --t-con-fg:#a9c4ff; --t-iso-bg:#0b3d2c; --t-iso-fg:#6ee7b7;
       --t-hyd-bg:#4a3208; --t-hyd-fg:#fcd34d; --t-ble-bg:#4d1230; --t-ble-fg:#f9a8d4;
@@ -114,7 +114,7 @@
   thead th button:hover { color: var(--text); }
   thead th.num button { justify-content: flex-end; text-align: right; }
   th .arrow { font-size: .62rem; flex: none; }
-  th[data-col="ftPer100gProtein"] { background: var(--accent-bg); color: var(--accent); }
+  th[data-col="ftPer100gProtein"] { box-shadow: inset 0 -2px 0 var(--accent); }
   tbody tr:hover td { background: color-mix(in srgb, var(--bg) 70%, transparent); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* első két oszlop rögzítése vízszintes görgetéskor */
@@ -124,7 +124,10 @@
   tr.best td { background: var(--accent-bg); }
   tr.best td:nth-child(1), tr.best td:nth-child(2) { background: var(--accent-bg); }
   .best-pill { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-  .ft-protein { font-weight: 800; color: var(--accent); }
+  .ft-protein { font-weight: 800; }
+  .price-low { color: var(--accent); }
+  .price-mid { color: var(--warn); }
+  .price-high { color: var(--danger); }
   .brand-name { font-weight: 700; font-size: .8rem; }
   .brand-name.own::after { content: " • saját márka"; color: var(--muted); font-weight: 400; font-size: .72rem; }
   .product-name { font-weight: 650; }
@@ -270,6 +273,7 @@
     <footer class="note">
       <ul>
         <li><span class="sw" style="background:var(--accent-bg)"></span> Zöld sor: legjobb Ft/100 g fehérje az adott típusban</li>
+        <li><span class="sw" style="background:var(--accent)"></span><span class="sw" style="background:var(--warn)"></span><span class="sw" style="background:var(--danger)"></span> Ft/100 g fehérje sávok a típus harmadai szerint: zöld = legolcsóbb harmad, sárga = középső, piros = legdrágább</li>
         <li><span class="sw" style="background:var(--accent)"></span> Zöld ár a boltlistában: legalacsonyabb ár ugyanarra a termékre</li>
         <li>„Saját márka”: a bolt saját terméke (pl. GymBeam a GymBeamnél)</li>
         <li>Kcal/100 g fehérje: ennyi kalóriát viszel be 100 g fehérjéért – diétánál az alacsonyabb a jobb</li>
@@ -360,6 +364,7 @@ const fmtFt = v => (v == null || v === '' || isNaN(v)) ? '—' : Number(v).toLoc
 const fmtFtPer = v => (v == null || v === '' || isNaN(v)) ? '—' : Number(v).toLocaleString('hu-HU', { maximumFractionDigits: 2 }) + ' Ft';
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 function safeSource(url) { try { const u = new URL(url); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } }
+function priceBandClass(v, t1, t2) { return v <= t1 ? 'price-low' : v <= t2 ? 'price-mid' : 'price-high'; }
 
 /* Teljes CSV-parser: idézőjelek, vesszők és sortörések az idézőjelben */
 function parseCSVText(text) {
@@ -430,7 +435,7 @@ function storeListHTML(productName) {
     return `<li>${p.url ? `<a${cls} href="${esc(p.url)}" target="_blank" rel="noopener">${inner}</a>` : `<a${cls} href="#" onclick="return false">${inner}</a>`}</li>`;
   }).join('') + '</ul>';
 }
-function cellHTML(row, col) {
+function cellHTML(row, col, ctx = {}) {
   switch (col.key) {
     case 'brand': return `<span class="brand-name${OWN_BRANDS.includes(row.company) ? ' own' : ''}">${esc(row.company)}</span>`;
     case 'product': {
@@ -447,7 +452,8 @@ function cellHTML(row, col) {
       return v == null ? '—' : `<span class="pbar" aria-hidden="true"><i style="width:${pct.toFixed(0)}%"></i></span>${fmtNum(v)} g`; }
     case 'package_size_g': { const v = numVal(row, col.key); return v == null ? '—' : Number(v).toLocaleString('hu-HU') + ' g'; }
     case 'price_huf': return fmtFt(numVal(row, col.key));
-    case 'ftPer100gProtein': case 'ftPerKg': { const v = numVal(row, col.key); return v == null ? '—' : `<span class="ft-protein">${fmtFtPer(v)}</span>`; }
+    case 'ftPer100gProtein': { const v = numVal(row, col.key); if (v == null) return '—'; const band = ctx.priceT1 != null ? ' ' + priceBandClass(v, ctx.priceT1, ctx.priceT2) : ''; return `<span class="ft-protein${band}">${fmtFtPer(v)}</span>`; }
+    case 'ftPerKg': { const v = numVal(row, col.key); return v == null ? '—' : `<span class="ft-protein">${fmtFtPer(v)}</span>`; }
     case 'kcalPer100gProtein': { const v = numVal(row, col.key); return v == null ? '—' : Number(v).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' kcal'; }
     case 'store_list': return storeListHTML(row.product);
     case 'ingredients': return `<span class="clamp" title="${esc(row.ingredients || '')}">${esc(row.ingredients || 'Nincs megadva')}</span>`;
@@ -477,6 +483,8 @@ function renderSection(typeInfo) {
   const withPrice = filtered.filter(r => r.ftPer100gProtein != null);
   const best = withPrice.length ? Math.min(...withPrice.map(r => r.ftPer100gProtein)) : null;
   const bestRow = withPrice.find(r => r.ftPer100gProtein === best);
+  const priceVals = withPrice.map(r => r.ftPer100gProtein).sort((a, b) => a - b);
+  const priceCtx = priceVals.length ? { priceT1: priceVals[Math.floor(priceVals.length / 3)], priceT2: priceVals[Math.floor(priceVals.length * 2 / 3)] } : {};
   const withKcal = filtered.filter(r => r.kcalPer100gProtein != null);
   const lean = withKcal.length ? Math.min(...withKcal.map(r => r.kcalPer100gProtein)) : null;
   const leanRow = withKcal.find(r => r.kcalPer100gProtein === lean);
@@ -489,7 +497,7 @@ function renderSection(typeInfo) {
     body = sorted.map(row => {
       const isBest = best != null && row.ftPer100gProtein === best;
       const cells = cols.map(c => {
-        let html = cellHTML(row, c);
+        let html = cellHTML(row, c, priceCtx);
         if (c.key === 'ftPer100gProtein' && isBest) html += '<br><span class="best-pill">Legjobb ár</span>';
         return `<td class="c-${c.key} ${c.numeric ? 'num' : ''}" data-col="${c.key}" data-label="${esc(c.label)}">${html}</td>`;
       }).join('');
