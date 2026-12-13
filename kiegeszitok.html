@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fehérje étrendkiegészítők - Összehasonlítás</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #059669;
+      --accent-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 150ms ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --accent: #10b981;
+        --accent-bg: #064e3b;
+        --warning: #f59e0b;
+        --warning-bg: #78350f;
+        --danger: #ef4444;
+        --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -2px rgba(0,0,0,0.2);
+      }
+    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; line-height: 1.6; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .app { max-width: 1600px; margin: 0 auto; padding: 24px; }
+    header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+    .header-left { display: flex; flex-direction: column; gap: 8px; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); font-size: 0.95rem; max-width: 60ch; }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition); }
+    .back-link:hover { background: var(--bg); border-color: var(--primary); color: var(--primary); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .control-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; min-width: 200px; }
+    .control-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-right: 8px; }
+    select, input[type="text"] { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.9rem; background: var(--bg); color: var(--text); transition: var(--transition); min-width: 160px; }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    input[type="text"] { flex: 1; min-width: 200px; }
+    .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); transition: var(--transition); }
+    .summary-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .summary-card.primary { border-left: 4px solid var(--primary); }
+    .summary-card.accent { border-left: 4px solid var(--accent); }
+    .summary-card.warning { border-left: 4px solid var(--warning); }
+    .summary-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+    .summary-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .summary-value.accent { color: var(--accent); }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+    .nav-tab { padding: 10px 18px; background: transparent; border: none; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: var(--transition); white-space: nowrap; }
+    .nav-tab:hover { background: var(--bg); color: var(--text); }
+    .nav-tab.active { background: var(--primary); color: white; box-shadow: var(--shadow); }
+    .nav-tab .count { margin-left: 6px; padding: 2px 8px; font-size: 0.7rem; font-weight: 600; border-radius: 999px; background: rgba(255,255,255,0.2); }
+    .nav-tab.active .count { background: rgba(255,255,255,0.3); }
+    .nav-tab.empty { opacity: 0.4; cursor: not-allowed; }
+    .nav-tab.empty:hover { background: transparent; color: var(--text-muted); }
+    .nav-tab .count.filtered { background: var(--accent-bg); color: var(--accent); }
+    .nav-tab.filtered-empty { opacity: 0.5; }
+    .nav-tab.filtered-empty .count { background: var(--warning-bg); color: var(--warning); }
+    .table-section { display: none; animation: fadeIn 200ms ease; }
+    .table-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .section-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 16px 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .section-title { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+    .section-desc { font-size: 0.85rem; color: var(--text-muted); max-width: 50ch; }
+    .column-toggle { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .column-toggle-btn { padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; color: var(--text); cursor: pointer; transition: var(--transition); }
+    .column-toggle-btn:hover { background: var(--primary); border-color: var(--primary); color: white; }
+    .column-toggle-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .table-wrapper { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; min-width: 1200px; border-collapse: collapse; font-size: 0.825rem; }
+    thead { position: sticky; top: 0; z-index: 10; }
+    th { padding: 14px 12px; text-align: left; background: var(--bg); color: var(--text-muted); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; transition: var(--transition); }
+    th:hover { background: var(--border); color: var(--text); }
+    th.sorted-asc::after { content: " ▲"; font-size: 0.7em; }
+    th.sorted-desc::after { content: " ▼"; font-size: 0.7em; }
+    th[data-col="ftPer100gProtein"] { background: var(--accent-bg); color: var(--accent); border-bottom-color: var(--accent); }
+    th[data-col="ftPer100gProtein"]:hover { background: var(--accent); color: white; }
+    th[data-col="ftPerKg"] { background: var(--warning-bg); color: var(--warning); border-bottom-color: var(--warning); }
+    th[data-col="ftPerKg"]:hover { background: var(--warning); color: white; }
+    td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { transition: var(--transition); }
+    tbody tr:hover { background: var(--bg); }
+    tbody tr:last-child td { border-bottom: none; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: 'Inter', monospace; white-space: nowrap; }
+    .best-value { background: var(--accent-bg) !important; }
+    .best-value td { border-bottom-color: var(--accent); }
+    .product-cell { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
+    .product-name { font-weight: 600; color: var(--text); }
+    .product-flavor { font-size: 0.75rem; color: var(--text-muted); }
+    .brand-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: var(--bg); border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+    .brand-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+    .brand-badge.own-brand::before { background: var(--accent); }
+    .type-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+    .type-concentrate { background: #dbeafe; color: #1e40af; }
+    .type-isolate { background: #ecfdf5; color: #065f46; }
+    .type-hydrolysate { background: #fef3c7; color: #92400e; }
+    .type-blend { background: #fce7f3; color: #9d174d; }
+    .type-casein { background: #f3e8ff; color: #7e22ce; }
+    .type-plant { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .type-clear { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .type-gainer { background: #fff7ed; color: #9a3412; }
+    .store-list { display: flex; flex-wrap: wrap; gap: 4px; min-width: 200px; }
+    .store-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 500; background: var(--bg); border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+    .store-badge.best-price { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .store-badge .price { font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .store-badge .price .size { font-size: 0.75em; color: var(--text-muted); font-weight: 400; }
+    .country-flag { display: inline-flex; align-items: center; font-size: 1.1rem; cursor: help; }
+    .country-flag .flag { width: 22px; height: 16px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .flavor-list { display: inline-flex; flex-wrap: wrap; gap: 3px; font-size: 0.7rem; }
+    .flavor-tag { padding: 1px 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); white-space: nowrap; cursor: help; }
+    .flavor-tag.current { background: var(--primary); border-color: var(--primary); color: white; font-weight: 500; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag { padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+    .tag.lactose-free { background: #ecfdf5; color: #065f46; }
+    .tag.vegan { background: #f0fdf4; color: #166534; }
+    .tag.certified { background: #eff6ff; color: #1e40af; }
+    .source-link { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; font-weight: 500; color: var(--primary); text-decoration: none; transition: var(--transition); }
+    .source-link:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-top: 32px; font-size: 0.8rem; color: var(--text-muted); }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
+    .loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 60px; color: var(--text-muted); }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error { padding: 20px; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); color: #dc2626; margin-bottom: 24px; display: none; }
+    .empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    @media (max-width: 768px) {
+      .app { padding: 16px; }
+      .controls { padding: 16px; }
+      .control-group { min-width: 100%; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+      th, td { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-left">
+        <a href="index.html" class="back-link" aria-label="Vissza a joghurt katalógushoz">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Görög joghurt katalógus
+        </a>
+        <h1>Fehérje étrendkiegészítők</h1>
+        <p class="subtitle">Összehasonlítás 100 g porra vetítve. Árak ellenőrzve: 2025.01.15. Valóságban bolt, terület és akció szerint eltérhetnek. Mielőtt vásárol: ellenőrizd a csomagolást és a gyártói oldalt. Fehérje szeletek és ready-to-drink italok nincsenek benne – csak por.</p>
+      </div>
+    </header>
+
+    <div id="error" class="error"></div>
+    <div id="loading" class="loading"><div class="spinner"></div>CSV betöltése…</div>
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">Keresés</span>
+        <input type="text" id="searchInput" placeholder="Márka, termék, íz…" aria-label="Keresés">
+      </div>
+      <div class="control-group">
+        <span class="control-label">Márka</span>
+        <select id="brandFilter" aria-label="Márka szűrő"><option value="">Minden márka</option></select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Bolt</span>
+        <select id="shopFilter" aria-label="Bolt szűrő"><option value="">Minden bolt</option></select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Rendezés</span>
+        <select id="sortSelect" aria-label="Rendezés">
+          <option value="ftPer100gProtein-asc">Ft/100 g fehérje (olcsó → drága)</option>
+          <option value="ftPer100gProtein-desc">Ft/100 g fehérje (drága → olcsó)</option>
+          <option value="ftPerKg-asc">Ft/kg por (olcsó → drága)</option>
+          <option value="ftPerKg-desc">Ft/kg por (drága → olcsó)</option>
+          <option value="protein_per_100g-desc">Fehérje/100 g (max → min)</option>
+          <option value="protein_per_100g-asc">Fehérje/100 g (min → max)</option>
+          <option value="energy_kcal_per_100g-asc">Kalória (min → max)</option>
+          <option value="energy_kcal_per_100g-desc">Kalória (max → min)</option>
+          <option value="carbs_per_100g-asc">Szénhidrát (min → max)</option>
+          <option value="carbs_per_100g-desc">Szénhidrát (max → min)</option>
+          <option value="fat_per_100g-asc">Zsír (min → max)</option>
+          <option value="fat_per_100g-desc">Zsír (max → min)</option>
+          <option value="price_huf-asc">Ár (olcsó → drága)</option>
+          <option value="price_huf-desc">Ár (drága → olcsó)</option>
+          <option value="package_size_g-desc">Kiszerelés (nagy → kicsi)</option>
+          <option value="name-asc">Termék név (A-Z)</option>
+          <option value="name-desc">Termék név (Z-A)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="summary-cards" id="summaryCards" style="display:none;">
+      <div class="summary-card primary">
+        <div class="summary-label">Összes termék</div>
+        <div class="summary-value" id="statTotal">—</div>
+      </div>
+      <div class="summary-card accent">
+        <div class="summary-label">Legjobb Ft/100 g fehérje</div>
+        <div class="summary-value accent" id="statBestValue">—</div>
+      </div>
+      <div class="summary-card warning">
+        <div class="summary-label">Átlag fehérje/100 g</div>
+        <div class="summary-value" id="statAvgProtein">—</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Márkák / Boltok</div>
+        <div class="summary-value" id="statBrandsShops">—</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs" role="tablist" aria-label="Fehérje típusok" style="display:none;"></nav>
+
+    <main id="sections"></main>
+
+    <div class="legend" id="legend" style="display:none;">
+      <div class="legend-item"><span class="legend-swatch" style="background:#065f46;"></span> Laktózmentes (zöld sáv)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#166534;"></span> Vegán (zöld határos)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#1e40af;"></span> Tanúsított (Informed Sport / Vegan Society)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#059669;"></span> Zöld háttér a táblában: legjobb Ft/100 g fehérje</div>
+      <div class="legend-item">
+        <span class="legend-swatch" style="background:#1e40af;"></span> Koncentrátum •
+        <span class="legend-swatch" style="background:#065f46;"></span> Izolátum •
+        <span class="legend-swatch" style="background:#92400e;"></span> Hidrolizát •
+        <span class="legend-swatch" style="background:#9d174d;"></span> Blend •
+        <span class="legend-swatch" style="background:#7e22ce;"></span> Kazein •
+        <span class="legend-swatch" style="background:#166534;"></span> Clear •
+        <span class="legend-swatch" style="background:#9a3412;"></span> Gainer •
+        <span class="legend-swatch" style="background:#065f46;border:2px solid #065f46;"></span> Növényi
+      </div>
+    </div>
+  </div>
+
+<script>
+const CSV_URL = 'supplements.csv';
+const TYPE_ORDER = [
+  { key: 'concentrate', label: 'Koncentrátum', desc: '70–80 g fehérje/100 g • Alapvető, jó ár/érték arány' },
+  { key: 'isolate', label: 'Izolátum', desc: '85–90 g fehérje/100 g • Magasabb tisztaság, alacsony laktóz' },
+  { key: 'hydrolysate', label: 'Hidrolizát', desc: '80–85 g fehérje/100 g • Részben előre emesztett, gyors felszívódás' },
+  { key: 'blend', label: 'Blend / Többkomponensű', desc: '70–80 g fehérje/100 g • Különböző felszívódási sebességű fehérjék keveréke' },
+  { key: 'casein', label: 'Kazein (micelláris)', desc: '75–80 g fehérje/100 g • Lassú felszívódás, éjszakai/hosszú szünetekre' },
+  { key: 'plant', label: 'Növényi fehérje', desc: '70–75 g fehérje/100 g • Borsó/rizs/hamp/szója keverék, vegán' },
+  { key: 'clear', label: 'Clear Whey / Átlátszó', desc: '80–90 g fehérje/100 g • Hidrolizált izolátum, ital-szerű, savas íz' },
+  { key: 'gainer', label: 'Gainer / Tömegnövelő', desc: '15–30 g fehérje/100 g • Magas szénhidráttartalom, kalóriaböjt' }
+];
+const COLUMN_GROUPS = [
+  {
+    id: 'basic',
+    label: 'Alap adatok',
+    cols: [
+      { key: 'brand', label: 'Márka', visible: true, pinned: true },
+      { key: 'product', label: 'Termék', visible: true, pinned: true },
+      { key: 'flavor', label: 'Íz', visible: true },
+      { key: 'type', label: 'Típus', visible: false },
+      { key: 'manufacturing_country', label: 'Gyártás', visible: false }
+    ]
+  },
+  {
+    id: 'nutrition',
+    label: 'Tápérték / 100 g',
+    cols: [
+      { key: 'protein_per_100g', label: 'Fehérje (g)', visible: true, numeric: true },
+      { key: 'carbs_per_100g', label: 'Szénhidrát (g)', visible: true, numeric: true },
+      { key: 'sugars_per_100g', label: 'Cukor (g)', visible: false, numeric: true },
+      { key: 'fat_per_100g', label: 'Zsír (g)', visible: true, numeric: true },
+      { key: 'energy_kcal_per_100g', label: 'kcal', visible: false, numeric: true },
+      { key: 'salt_per_100g', label: 'Só (g)', visible: false, numeric: true }
+    ]
+  },
+  {
+    id: 'serving',
+    label: 'Adag & Kiszerelés',
+    cols: [
+      { key: 'serving_size_g', label: 'Adag (g)', visible: false, numeric: true },
+      { key: 'protein_per_serving_g', label: 'Fehérje/adag (g)', visible: false, numeric: true },
+      { key: 'package_size_g', label: 'Kiszer. (g)', visible: true, numeric: true }
+    ]
+  },
+  {
+    id: 'price',
+    label: 'Ár & Érték',
+    cols: [
+      { key: 'price_huf', label: 'Ár (Ft)', visible: true, numeric: true },
+      { key: 'ftPer100gProtein', label: 'Ft/100 g fehérje', visible: true, numeric: true, highlight: true },
+      { key: 'ftPerKg', label: 'Ft/kg por', visible: true, numeric: true },
+      { key: 'store_list', label: 'Boltok / Árak', visible: true, wide: true },
+      { key: 'price_checked_at', label: 'Ár ellenőrizve', visible: false },
+      { key: 'price_context', label: 'Ár körülményei', visible: false }
+    ]
+  },
+  {
+    id: 'details',
+    label: 'Összetevők & Tulajdonságok',
+    cols: [
+      { key: 'ingredients', label: 'Összetevők', visible: false, wide: true },
+      { key: 'additives', label: 'Édesítő/Adalék', visible: false },
+      { key: 'certifications', label: 'Tanúsítás', visible: false },
+      { key: 'lactose_free', label: 'Laktózmentes', visible: true, boolean: true },
+      { key: 'vegan', label: 'Vegán', visible: true, boolean: true },
+      { key: 'notes', label: 'Megjegyzés', visible: false, wide: true }
+    ]
+  },
+  {
+    id: 'source',
+    label: 'Forrás',
+    cols: [
+      { key: 'source_url', label: 'Forrás', visible: true, link: true }
+    ]
+  }
+];
+
+const ALL_COLUMNS = COLUMN_GROUPS.flatMap(g => g.cols);
+
+let allRows = [];
+let currentSort = { col: 'ftPer100gProtein', dir: 'asc' };
+let activeType = 'concentrate';
+let visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+let columnVisibility = {};
+
+function escapeHtml(v) {
+  return String(v || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim());
+  allRows = lines.slice(1).map(line => {
+    const vals = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { vals.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    vals.push(cur.trim());
+    const row = {};
+    headers.forEach((h, i) => row[h] = vals[i] || '');
+    // számított mezők
+    const price = parseFloat(row.price_huf);
+    const protein = parseFloat(row.protein_per_100g);
+    const size = parseFloat(row.package_size_g);
+    if (!isNaN(price) && !isNaN(protein) && !isNaN(size) && protein > 0 && size > 0) {
+      const totalProtein = protein / 100 * size;
+      row.ftPer100gProtein = (price / totalProtein * 100).toFixed(2);
+      row.ftPerKg = (price / (size / 1000)).toFixed(0);
+    } else {
+      row.ftPer100gProtein = '';
+      row.ftPerKg = '';
+    }
+    return row;
+  });
+  initUI();
+  renderAll();
+}
+
+async function loadCSV() {
+  try {
+    const resp = await fetch(CSV_URL);
+    if (!resp.ok) throw new Error('CSV nem található: ' + resp.status);
+    const text = await resp.text();
+    parseCSV(text);
+  } catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+    document.getElementById('error').textContent = 'Hiba a CSV betöltésekor: ' + e.message;
+  }
+}
+
+function initUI() {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('summaryCards').style.display = 'grid';
+  document.getElementById('navTabs').style.display = 'flex';
+  document.getElementById('legend').style.display = 'flex';
+
+  // unique brands & shops for filters
+  const brands = [...new Set(allRows.map(r => r.company).filter(Boolean))].sort();
+  const shops = [...new Set(allRows.map(r => r.source_shop).filter(Boolean))].sort();
+  const brandSel = document.getElementById('brandFilter');
+  const shopSel = document.getElementById('shopFilter');
+  brands.forEach(b => brandSel.add(new Option(b, b)));
+  shops.forEach(s => shopSel.add(new Option(s, s)));
+
+  // nav tabs
+  const navTabs = document.getElementById('navTabs');
+  TYPE_ORDER.forEach((t, i) => {
+    const count = allRows.filter(r => r.type === t.key).length;
+    const btn = document.createElement('button');
+    btn.className = 'nav-tab' + (i === 0 ? ' active' : '') + (count === 0 ? ' empty' : '');
+    btn.dataset.type = t.key;
+    btn.dataset.totalCount = count;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', i === 0);
+    btn.innerHTML = `${t.label} <span class="count">${count}</span>`;
+    btn.addEventListener('click', () => switchType(t.key));
+    navTabs.appendChild(btn);
+  });
+
+  // column toggle buttons (grouped)
+  rebuildColumnToggles();
+  ALL_COLUMNS.forEach(c => { if (!c.pinned) columnVisibility[c.key] = document.querySelector(`[data-col="${c.key}"]`); });
+
+  // events
+  document.getElementById('searchInput').addEventListener('input', debounce(renderAll, 150));
+  document.getElementById('brandFilter').addEventListener('change', renderAll);
+  document.getElementById('shopFilter').addEventListener('change', renderAll);
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    const [col, dir] = e.target.value.split('-');
+    currentSort = { col, dir };
+    renderAll();
+  });
+}
+
+function toggleColumn(key) {
+  const col = ALL_COLUMNS.find(c => c.key === key);
+  if (!col) return;
+  col.visible = !col.visible;
+  visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+  // Update all buttons with this data-col across all sections
+  document.querySelectorAll('[data-col="' + key + '"]').forEach(btn => {
+    btn.classList.toggle('active', col.visible);
+  });
+  const group = COLUMN_GROUPS.find(g => g.cols.some(c => c.key === key));
+  if (group) updateGroupCount(group.id);
+  renderAll();
+}
+
+function switchType(typeKey) {
+  activeType = typeKey;
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    const active = btn.dataset.type === typeKey;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active);
+  });
+  document.querySelectorAll('.table-section').forEach(sec => {
+    sec.classList.toggle('active', sec.dataset.type === typeKey);
+  });
+  renderAll();
+}
+
+function debounce(fn, ms) {
+  let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+function numVal(row, col) {
+  const v = row[col];
+  if (!v && v !== 0) return null;
+  const n = parseFloat(String(v).replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+function fmtNum(v, decimals = 1) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(decimals).replace('.', ',');
+  return escapeHtml(v);
+}
+
+function fmtPrice(v) {
+  if (!v) return '—';
+  return Number(v).toLocaleString('hu-HU') + ' Ft';
+}
+
+function fmtSize(v) {
+  if (!v) return '—';
+  return Number(v).toLocaleString('hu-HU') + ' g';
+}
+
+function getTypeBadge(type) {
+  const cls = 'type-' + type;
+  const label = TYPE_ORDER.find(t => t.key === type)?.label || type;
+  return `<span class="type-badge ${cls}">${escapeHtml(label)}</span>`;
+}
+
+function getCountryFlag(country) {
+  const flags = {
+    'Magyarország': '🇭🇺',
+    'Egyesült Királyság': '🇬🇧',
+    'Szlovákia': '🇸🇰',
+    'USA': '🇺🇸'
+  };
+  const flag = flags[country] || '🏳️';
+  return `<span class="country-flag" title="${escapeHtml(country)}"><span class="flag" aria-hidden="true">${flag}</span></span>`;
+}
+
+function getBrandBadge(brand, isOwnBrand) {
+  return `<span class="brand-badge${isOwnBrand ? ' own-brand' : ''}">${escapeHtml(brand)}</span>`;
+}
+
+function getAllFlavors(productName) {
+  const flavors = [...new Set(allRows.filter(r => r.product === productName && r.flavor).map(r => r.flavor))].sort();
+  return flavors;
+}
+
+function getStoreBadges(productName, currentShop) {
+  const sameProduct = allRows.filter(r => r.product === productName && r.price_huf);
+  if (sameProduct.length <= 1) {
+    const r = sameProduct[0];
+    if (!r) return '—';
+    const price = fmtPrice(r.price_huf);
+    const size = fmtSize(r.package_size_g).replace(' g', '');
+    return `<span class="store-badge"><span>${escapeHtml(r.source_shop)}</span><span class="price">${price} <span class="size">(${size})</span></span></span>`;
+  }
+  const prices = sameProduct.map(r => ({ shop: r.source_shop, price: parseFloat(r.price_huf), url: r.source_url, size: r.package_size_g }));
+  prices.sort((a, b) => a.price - b.price);
+  const bestPrice = prices[0].price;
+  return prices.map(p => {
+    const isBest = p.price === bestPrice;
+    const cls = isBest ? 'store-badge best-price' : 'store-badge';
+    const priceStr = fmtPrice(p.price);
+    const sizeStr = fmtSize(p.size).replace(' g', '');
+    return `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" class="${cls}" title="${escapeHtml(p.shop)}"><span>${escapeHtml(p.shop)}</span><span class="price">${priceStr} <span class="size">(${sizeStr})</span></span></a>`;
+  }).join('');
+}
+
+function getTags(row) {
+  const tags = [];
+  if (row.lactose_free === 'Igaz') tags.push('<span class="tag lactose-free">Laktózmentes</span>');
+  if (row.vegan === 'Igaz') tags.push('<span class="tag vegan">Vegán</span>');
+  if (row.certifications && row.certifications !== 'Nincs') {
+    row.certifications.split(',').forEach(c => {
+      const t = c.trim();
+      if (t) tags.push(`<span class="tag certified">${escapeHtml(t)}</span>`);
+    });
+  }
+  return tags.join('') || '—';
+}
+
+function safeSource(url) {
+  try {
+    const u = new URL(url);
+    return ['http:', 'https:'].includes(u.protocol) ? u.href : '';
+  } catch { return ''; }
+}
+
+function matchesFilter(row) {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const brand = document.getElementById('brandFilter').value;
+  const shop = document.getElementById('shopFilter').value;
+  if (row.type !== activeType) return false;
+  if (brand && row.company !== brand) return false;
+  if (shop && row.source_shop !== shop) return false;
+  if (search) {
+    const hay = (row.company + ' ' + row.product + ' ' + row.flavor + ' ' + row.notes + ' ' + row.ingredients).toLowerCase();
+    if (!hay.includes(search)) return false;
+  }
+  return true;
+}
+
+function sortRows(rows) {
+  const { col, dir } = currentSort;
+  return [...rows].sort((a, b) => {
+    let va = a[col], vb = b[col];
+    const numericCols = ['protein_per_100g','carbs_per_100g','sugars_per_100g','fat_per_100g','energy_kcal_per_100g','salt_per_100g','serving_size_g','protein_per_serving_g','package_size_g','price_huf','ftPer100gProtein','ftPerKg'];
+    if (numericCols.includes(col)) {
+      va = numVal(a, col);
+      vb = numVal(b, col);
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return dir === 'asc' ? va - vb : vb - va;
+    }
+    va = (va || '').toLowerCase();
+    vb = (vb || '').toLowerCase();
+    return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+}
+
+function buildThead() {
+  const visible = ALL_COLUMNS.filter(c => visibleColumns.has(c.key));
+  return visible.map(c => `<th data-col="${c.key}"${c.highlight ? ' style="background:var(--accent-bg);color:var(--accent);border-bottom-color:var(--accent);"' : ''}${c.numeric ? ' class="num"' : ''}>${c.label}</th>`).join('');
+}
+
+function buildRow(row, bestValue) {
+  const visible = ALL_COLUMNS.filter(c => visibleColumns.has(c.key));
+  const isBest = row.ftPer100gProtein && bestValue && parseFloat(row.ftPer100gProtein) === bestValue;
+  const bestClass = isBest ? 'best-value' : '';
+  const ownBrands = ['GymBeam','ProteinBuilder','StillMass'];
+  const isOwn = ownBrands.includes(row.company);
+  return `<tr class="${bestClass}">
+    ${visible.map(c => {
+      let val = '';
+      switch (c.key) {
+        case 'brand': val = getBrandBadge(row.company, isOwn); break;
+        case 'product':
+          const allFlavors = getAllFlavors(row.product);
+          const flavorTags = allFlavors.map(f => 
+            `<span class="flavor-tag${f === row.flavor ? ' current' : ''}" title="${f === row.flavor ? 'Jelenlegi íz' : 'Elérhető íz'}">${escapeHtml(f)}</span>`
+          ).join('');
+          val = `<div class="product-cell"><span class="product-name">${escapeHtml(row.product)}</span><div class="flavor-list">${flavorTags}</div></div>`;
+          break;
+        case 'flavor': val = escapeHtml(row.flavor || '—'); break;
+        case 'type': val = getTypeBadge(row.type); break;
+        case 'manufacturing_country': val = getCountryFlag(row.manufacturing_country); break;
+        case 'protein_per_100g': case 'carbs_per_100g': case 'sugars_per_100g': case 'fat_per_100g': case 'energy_kcal_per_100g': case 'salt_per_100g': case 'serving_size_g': case 'protein_per_serving_g':
+          val = fmtNum(numVal(row, c.key)); break;
+        case 'package_size_g': val = fmtSize(row.package_size_g); break;
+        case 'price_huf': val = fmtPrice(row.price_huf); break;
+        case 'ftPer100gProtein': val = row.ftPer100gProtein ? fmtNum(parseFloat(row.ftPer100gProtein)) + ' Ft' : '—'; break;
+        case 'ftPerKg': val = row.ftPerKg ? fmtNum(parseFloat(row.ftPerKg)) + ' Ft' : '—'; break;
+        case 'price_checked_at': val = escapeHtml(row.price_checked_at || 'Nem ellenőrzött'); break;
+        case 'price_context': val = escapeHtml(row.price_context || 'Nincs megadva'); break;
+        case 'store_list': val = getStoreBadges(row.product, row.source_shop); break;
+        case 'ingredients': val = `<span style="max-width:300px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(row.ingredients || '')}">${escapeHtml(row.ingredients || 'Nincs megadva')}</span>`; break;
+        case 'additives': val = escapeHtml(row.additives || 'Nincs megadva'); break;
+        case 'certifications': val = escapeHtml(row.certifications || 'Nincs'); break;
+        case 'lactose_free': val = row.lactose_free === 'Igaz' ? '<span class="tag lactose-free">Igen</span>' : '—'; break;
+        case 'vegan': val = row.vegan === 'Igaz' ? '<span class="tag vegan">Igen</span>' : '—'; break;
+        case 'notes': val = escapeHtml(row.notes || '—'); break;
+        case 'source_url':
+          const src = safeSource(row.source_url);
+          val = src ? `<a class="source-link" href="${src}" target="_blank" rel="noopener" aria-label="Forrás megnyitása">Forrás</a>` : '—';
+          break;
+        default: val = escapeHtml(row[c.key] || '—');
+      }
+      const cls = c.numeric ? 'num' : '';
+      return `<td class="${cls}">${val}</td>`;
+    }).join('')}
+  </tr>`;
+}
+
+function renderSection(typeKey) {
+  const typeInfo = TYPE_ORDER.find(t => t.key === typeKey);
+  const filtered = allRows.filter(r => r.type === typeKey && matchesFilter(r));
+  const sorted = sortRows(filtered);
+  const withPrice = filtered.filter(r => r.ftPer100gProtein !== '');
+  const bestValue = withPrice.length ? Math.min(...withPrice.map(r => parseFloat(r.ftPer100gProtein))) : null;
+
+  const thead = buildThead();
+  const tbody = sorted.map(r => buildRow(r, bestValue)).join('') || `<tr><td colspan="${ALL_COLUMNS.filter(c => visibleColumns.has(c.key)).length}" class="empty">Nincs megjeleníthető termék a szűrőknek megfelelően</td></tr>`;
+
+  return `
+    <section class="table-section${activeType === typeKey ? ' active' : ''}" data-type="${typeKey}" aria-labelledby="sec-${typeKey}">
+      <div class="section-header" id="sec-${typeKey}">
+        <div>
+          <h2 class="section-title">${typeInfo.label}</h2>
+          <p class="section-desc">${typeInfo.desc}</p>
+          <p id="best-${typeKey}" style="font-size:0.8rem;color:var(--accent);font-weight:500;margin-top:4px;"></p>
+        </div>
+        <div class="column-toggle">${window.columnToggleHTML}</div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>${thead}</tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function renderAll() {
+  document.getElementById('sections').innerHTML = TYPE_ORDER.map(t => renderSection(t.key)).join('');
+  // re-bind all column toggle events in each section
+  document.querySelectorAll('.column-toggle').forEach(toggle => {
+    // column buttons
+    toggle.querySelectorAll('.column-toggle-btn').forEach(btn => {
+      const key = btn.dataset.col;
+      const col = ALL_COLUMNS.find(c => c.key === key);
+      if (col) btn.classList.toggle('active', col.visible);
+      btn.onclick = () => toggleColumn(key);
+    });
+    // group toggles
+    toggle.querySelectorAll('.group-toggle').forEach(btn => {
+      btn.onclick = () => {
+        const colsEl = btn.closest('.column-group').querySelector('.group-cols');
+        const chevron = btn.querySelector('.group-chevron');
+        const isHidden = colsEl.style.display === 'none';
+        colsEl.style.display = isHidden ? 'flex' : 'none';
+        chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+      };
+    });
+    // group select all/none
+    toggle.querySelectorAll('.group-select-all').forEach(btn => {
+      btn.onclick = () => {
+        const groupId = btn.dataset.group;
+        const group = COLUMN_GROUPS.find(g => g.id === groupId);
+        group.cols.filter(c => !c.pinned).forEach(c => { c.visible = true; });
+        rebuildColumnToggles();
+        visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+        renderAll();
+      };
+    });
+    toggle.querySelectorAll('.group-select-none').forEach(btn => {
+      btn.onclick = () => {
+        const groupId = btn.dataset.group;
+        const group = COLUMN_GROUPS.find(g => g.id === groupId);
+        group.cols.filter(c => !c.pinned).forEach(c => { c.visible = false; });
+        rebuildColumnToggles();
+        visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+        renderAll();
+      };
+    });
+    // global select all/none
+    toggle.querySelector('#selectAllCols')?.addEventListener('click', () => {
+      ALL_COLUMNS.filter(c => !c.pinned).forEach(c => c.visible = true);
+      rebuildColumnToggles();
+      visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+      renderAll();
+    });
+    toggle.querySelector('#selectNoneCols')?.addEventListener('click', () => {
+      ALL_COLUMNS.filter(c => !c.pinned).forEach(c => c.visible = false);
+      rebuildColumnToggles();
+      visibleColumns = new Set(ALL_COLUMNS.filter(c => c.visible).map(c => c.key));
+      renderAll();
+    });
+    // update group counts
+    COLUMN_GROUPS.forEach(g => {
+      const visible = g.cols.filter(c => !c.pinned && c.visible).length;
+      const total = g.cols.filter(c => !c.pinned).length;
+      toggle.querySelectorAll(`[data-group="${g.id}"] .group-count`).forEach(el => el.textContent = `(${visible}/${total})`);
+    });
+  });
+  // re-bind sortable headers
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (th.dataset.col === currentSort.col) {
+      th.classList.add(currentSort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    }
+    th.onclick = () => {
+      const col = th.dataset.col;
+      if (currentSort.col === col) currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      else { currentSort.col = col; currentSort.dir = ['protein_per_100g','carbs_per_100g','sugars_per_100g','fat_per_100g','energy_kcal_per_100g','salt_per_100g','serving_size_g','protein_per_serving_g','package_size_g','price_huf','ftPer100gProtein','ftPerKg'].includes(col) ? 'desc' : 'asc'; }
+      document.getElementById('sortSelect').value = `${currentSort.col}-${currentSort.dir}`;
+      renderAll();
+    };
+  });
+  updateStats();
+}
+
+function rebuildColumnToggles() {
+  const colToggle = document.createElement('div');
+  colToggle.className = 'column-toggle';
+  const globalControls = document.createElement('div');
+  globalControls.style.cssText = 'display:flex; gap:8px; align-items:center; margin-bottom:8px;';
+  globalControls.innerHTML = `
+    <button type="button" id="selectAllCols" style="padding:6px 12px;background:var(--primary);color:white;border:none;border-radius:6px;font-size:0.7rem;font-weight:600;cursor:pointer;">Összes be</button>
+    <button type="button" id="selectNoneCols" style="padding:6px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:0.7rem;font-weight:600;cursor:pointer;">Csak rögzítettek</button>
+  `;
+  colToggle.appendChild(globalControls);
+  COLUMN_GROUPS.forEach(group => {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'column-group';
+    groupEl.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-right:16px; padding-right:16px; border-right:1px solid var(--border);';
+    groupEl.innerHTML = `
+      <div class="group-header" style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+        <button type="button" class="group-toggle" data-group="${group.id}" style="background:none;border:none;padding:0;font:inherit;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:4px;">
+          <span class="group-chevron" style="transition:transform 150ms;">▼</span>
+          <span class="group-label" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${group.label}</span>
+          <span class="group-count" style="font-size:0.65rem;color:var(--text-muted);"></span>
+        </button>
+        <button type="button" class="group-select-all" data-group="${group.id}" style="background:none;border:none;padding:2px 6px;font-size:0.6rem;color:var(--text-muted);cursor:pointer;border:1px solid var(--border);border-radius:4px;">Mindent</button>
+        <button type="button" class="group-select-none" data-group="${group.id}" style="background:none;border:none;padding:2px 6px;font-size:0.6rem;color:var(--text-muted);cursor:pointer;border:1px solid var(--border);border-radius:4px;">Semmit</button>
+      </div>
+      <div class="group-cols" style="display:flex; flex-wrap:wrap; gap:4px;">
+        ${group.cols.filter(c => !c.pinned).map(c => `
+          <button type="button" class="column-toggle-btn${c.visible ? ' active' : ''}" data-col="${c.key}" style="padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:0.7rem;font-weight:500;color:var(--text);cursor:pointer;transition:var(--transition);">${c.label}</button>
+        `).join('')}
+      </div>
+    `;
+    colToggle.appendChild(groupEl);
+  });
+  window.columnToggleHTML = colToggle.innerHTML;
+  // Update columnVisibility map with new DOM elements
+  ALL_COLUMNS.forEach(c => { if (!c.pinned) columnVisibility[c.key] = colToggle.querySelector(`[data-col="${c.key}"]`); });
+}
+
+function updateGroupCount(groupId) {
+  const group = COLUMN_GROUPS.find(g => g.id === groupId);
+  if (!group) return;
+  const visible = group.cols.filter(c => !c.pinned && c.visible).length;
+  const total = group.cols.filter(c => !c.pinned).length;
+  document.querySelectorAll('[data-group="' + groupId + '"] .group-count').forEach(el => {
+    el.textContent = '(' + visible + '/' + total + ')';
+  });
+}
+
+function updateStats() {
+  const filtered = allRows.filter(matchesFilter);
+  const withProtein = filtered.map(r => numVal(r, 'protein_per_100g')).filter(v => v !== null);
+  const withPrice = filtered.filter(r => r.ftPer100gProtein !== '');
+  const best = withPrice.length ? Math.min(...withPrice.map(r => parseFloat(r.ftPer100gProtein))) : null;
+  const bestRow = withPrice.find(r => parseFloat(r.ftPer100gProtein) === best);
+  const brands = new Set(filtered.map(r => r.company)).size;
+  const shops = new Set(filtered.map(r => r.source_shop)).size;
+
+  document.getElementById('statTotal').textContent = filtered.length;
+  document.getElementById('statBestValue').innerHTML = best 
+    ? `${fmtNum(best, 2)} Ft <span style="font-size:0.85em;font-weight:400;color:var(--text-muted);">(${escapeHtml(bestRow?.product)} ${escapeHtml(bestRow?.flavor)})</span>` 
+    : '—';
+  document.getElementById('statAvgProtein').textContent = withProtein.length ? fmtNum(withProtein.reduce((a,b)=>a+b,0)/withProtein.length) + ' g' : '—';
+  document.getElementById('statBrandsShops').textContent = `${brands} / ${shops}`;
+
+  // update nav tab counts based on filtered results
+  TYPE_ORDER.forEach(t => {
+    const typeFiltered = filtered.filter(r => r.type === t.key);
+    const typeCount = typeFiltered.length;
+    const totalCount = parseInt(document.querySelector(`.nav-tab[data-type="${t.key}"]`)?.dataset.totalCount || '0', 10);
+    const tab = document.querySelector(`.nav-tab[data-type="${t.key}"]`);
+    const countEl = tab?.querySelector('.count');
+    if (tab && countEl) {
+      countEl.textContent = typeCount;
+      if (typeCount === 0 && totalCount > 0) {
+        countEl.classList.add('filtered');
+      } else {
+        countEl.classList.remove('filtered');
+      }
+      // also update empty state
+      if (typeCount === 0 && totalCount > 0) {
+        tab.classList.add('filtered-empty');
+      } else {
+        tab.classList.remove('filtered-empty');
+      }
+    }
+    // per-type best in section headers
+    const typeWithPrice = typeFiltered.filter(r => r.ftPer100gProtein !== '');
+    const typeBest = typeWithPrice.length ? Math.min(...typeWithPrice.map(r => parseFloat(r.ftPer100gProtein))) : null;
+    const typeBestRow = typeWithPrice.find(r => parseFloat(r.ftPer100gProtein) === typeBest);
+    const badge = document.getElementById(`best-${t.key}`);
+    if (badge) {
+      badge.innerHTML = typeBest 
+        ? `Legjobb: ${fmtNum(typeBest, 2)} Ft (${escapeHtml(typeBestRow?.product)} ${escapeHtml(typeBestRow?.flavor)})`
+        : 'Nincs ellenőrzött ár';
+    }
+  });
+}
+
+loadCSV();
+</script>
+</body>
+</html>
