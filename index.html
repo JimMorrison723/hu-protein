@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magyar Görög Joghurt Katalógus - Fehérje Összehasonlítás</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; padding: 20px; max-width: 1800px; margin: 0 auto; background: #fafafa; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #1a1a1a; }
+    .subtitle { color: #666; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+    select, input[type="text"] { padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; background: white; }
+    select { min-width: 180px; }
+    input[type="text"] { flex: 1; min-width: 200px; }
+    .stats { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #555; margin-bottom: 1rem; flex-wrap: wrap; }
+    table { width: 100%; min-width: 1500px; border-collapse: collapse; font-size: 0.8rem; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; }
+    th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f5f5f5; font-weight: 600; color: #333; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { background: #eee; }
+    th[data-col="ftPerProtein"] { background: #e3f2fd; color: #1565c0; }
+    th[data-col="ftPerProtein"]:hover { background: #d5eaf8; }
+    th.sorted-asc::after { content: " ▲"; }
+    th.sorted-desc::after { content: " ▼"; }
+    tr:hover { background: #fafafa; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .high-protein { background: #e8f5e9 !important; font-weight: 600; }
+    .best-value { background: #e3f2fd !important; font-weight: 600; color: #1565c0; }
+    .source { font-size: 0.7rem; color: #888; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .type-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; }
+    .type-greek { background: #e3f2fd; color: #1565c0; }
+    .type-high-protein { background: #e8f5e9; color: #2e7d32; }
+    .type-fruit { background: #fff3e0; color: #e65100; }
+    .type-natural { background: #f3e5f5; color: #7b1fa2; }
+    .type-lactose-free { background: #e0f2f1; color: #00695c; }
+    .loading { text-align: center; padding: 3rem; color: #666; }
+    .error { text-align: center; padding: 2rem; color: #c62828; background: #ffebee; border-radius: 8px; margin-bottom: 1rem; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Magyar Görög Joghurt Katalógus</h1>
+  <p class="subtitle">Összehasonlítás 100 g-ra vetítve. Az ár ellenőrzési dátuma csak az árat igazolja; a bolt és a terület szerint az ár eltérhet. A régebbi, dátum nélküli tápérték- és összetevőadatok nem ellenőrzöttek: kérjük, ellenőrizze a gyártónál vagy a csomagoláson. Összetevők hiányozhatnak, ha nem érhetők el a termék adatlapján. Forráslink a sor végén.</p>
+  
+  <div class="controls">
+    <select id="typeFilter">
+      <option value="">Minden típus</option>
+      <option value="greek">Görög joghurt</option>
+      <option value="high-protein">High Protein</option>
+      <option value="fruit">Gyümölcsös/Ízesített</option>
+      <option value="natural">Natúr</option>
+      <option value="lactose-free">Laktózmentes</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Keresés márka, termék név szerint...">
+    <select id="sortSelect">
+      <option value="protein-desc">Fehérje csökkenő (max → min)</option>
+      <option value="protein-asc">Fehérje növekvő (min → max)</option>
+      <option value="ftPerProtein-asc">Ft/g fehérje (olcsó → drága)</option>
+      <option value="ftPerProtein-desc">Ft/g fehérje (drága → olcsó)</option>
+      <option value="calories-asc">Kalória növekvő</option>
+      <option value="calories-desc">Kalória csökkenő</option>
+      <option value="fat-asc">Zsír növekvő</option>
+      <option value="fat-desc">Zsír csökkenő</option>
+      <option value="carbs-asc">Szénhidrát növekvő</option>
+      <option value="carbs-desc">Szénhidrát csökkenő</option>
+      <option value="name-asc">Név A-Z</option>
+      <option value="name-desc">Név Z-A</option>
+    </select>
+  </div>
+  
+  <div class="stats">
+    <span id="countStat">Betöltés...</span>
+    <span id="maxProteinStat"></span>
+    <span id="avgProteinStat"></span>
+    <span id="bestValueStat"></span>
+  </div>
+  
+  <div id="error" class="error" style="display:none;"></div>
+  <div id="loading" class="loading">CSV betöltése...</div>
+  <div class="table-scroll">
+  <table id="table" style="display:none;">
+    <thead>
+      <tr>
+        <th data-col="company">Márka</th>
+        <th data-col="product">Termék</th>
+        <th data-col="type">Típus</th>
+        <th data-col="fat_percent" class="num">Zsír%</th>
+        <th data-col="energy_kcal" class="num">kcal</th>
+        <th data-col="fat_g" class="num">Zsír (g)</th>
+        <th data-col="saturated_fat_g" class="num">Tel. zsír</th>
+        <th data-col="carbs_g" class="num">Szénhidr.</th>
+        <th data-col="sugars_g" class="num">Cukor</th>
+        <th data-col="protein_g" class="num">Fehérje (g)</th>
+        <th data-col="salt_g" class="num">Só (g)</th>
+        <th data-col="package_size_g" class="num">Kiszer. (g)</th>
+        <th data-col="price_huf" class="num">Ár (Ft)</th>
+        <th data-col="price_checked_at">Ár ellenőrizve</th>
+        <th data-col="price_context">Ár körülményei</th>
+        <th data-col="ftPerProtein" class="num">Ft/g fehérje</th>
+        <th data-col="ingredients">Összetevők</th>
+        <th>Forrás</th>
+        <th data-col="notes">Megjegyzés</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  </div>
+
+<script>
+const CSV_URL = 'products.csv';
+let allRows = [];
+let currentSort = { col: 'protein_g', dir: 'desc' };
+
+async function loadCSV() {
+  try {
+    const resp = await fetch(CSV_URL);
+    if (!resp.ok) throw new Error('CSV nem található: ' + resp.status);
+    const text = await resp.text();
+    parseCSV(text);
+  } catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+    document.getElementById('error').textContent = 'Hiba a CSV betöltésekor: ' + e.message;
+  }
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim());
+  allRows = lines.slice(1).map(line => {
+    const vals = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { vals.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    vals.push(cur.trim());
+    const row = {};
+    headers.forEach((h, i) => row[h] = vals[i] || '');
+    // Calculate Ft/g protein
+    const price = parseFloat(row.price_huf);
+    const protein = parseFloat(row.protein_g);
+    const size = packageGrams(row.package_size_g);
+    row.package_grams = size;
+    if (row.price_checked_at && !isNaN(price) && !isNaN(protein) && !isNaN(size) && protein > 0 && size > 0) {
+      const totalProtein = protein / 100 * size;
+      row.ftPerProtein = (price / totalProtein).toFixed(2);
+    } else {
+      row.ftPerProtein = '';
+    }
+    return row;
+  });
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('table').style.display = 'table';
+  render();
+  updateStats();
+}
+
+function getTypeBadge(type) {
+  const badges = {
+    'greek': 'type-greek',
+    'high-protein': 'type-high-protein',
+    'fruit': 'type-fruit',
+    'natural': 'type-natural',
+    'lactose-free': 'type-lactose-free'
+  };
+  const labels = {
+    'greek': 'Görög',
+    'high-protein': 'High Protein',
+    'fruit': 'Gyümölcsös',
+    'natural': 'Natúr',
+    'lactose-free': 'Laktózmentes'
+  };
+  const cls = badges[type] || '';
+  const label = labels[type] || type;
+  return `<span class="type-badge ${cls}">${escapeHtml(label)}</span>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function packageGrams(value) {
+  const multipack = String(value || '').match(/^\s*(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*$/i);
+  return multipack ? Number(multipack[1]) * Number(multipack[2].replace(',', '.')) : parseFloat(value);
+}
+
+function safeSource(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch { return ''; }
+}
+
+function numVal(row, col) {
+  const v = row[col];
+  if (!v) return null;
+  const n = parseFloat(v.replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+function formatNum(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  return typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',')) : escapeHtml(v);
+}
+
+function matchesFilter(row) {
+  const typeFilter = document.getElementById('typeFilter').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  if (typeFilter && row.type !== typeFilter) return false;
+  if (search) {
+    const hay = (row.company + ' ' + row.product + ' ' + row.notes + ' ' + row.ingredients).toLowerCase();
+    if (!hay.includes(search)) return false;
+  }
+  return true;
+}
+
+function sortRows(rows) {
+  const { col, dir } = currentSort;
+  return [...rows].sort((a, b) => {
+    let va = a[col], vb = b[col];
+    if (['company','product','notes','type','price_checked_at','price_context','ingredients'].includes(col)) {
+      va = (va || '').toLowerCase();
+      vb = (vb || '').toLowerCase();
+      return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    }
+    va = numVal(a, col);
+    vb = numVal(b, col);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    return dir === 'asc' ? va - vb : vb - va;
+  });
+}
+
+function render() {
+  const filtered = allRows.filter(matchesFilter);
+  const sorted = sortRows(filtered);
+  const tbody = document.getElementById('tbody');
+  
+  // Find best value (lowest Ft/g protein) among filtered with price
+  const withPrice = filtered.filter(r => r.ftPerProtein !== '');
+  const bestValue = withPrice.length ? Math.min(...withPrice.map(r => parseFloat(r.ftPerProtein))) : null;
+  
+  tbody.innerHTML = sorted.map(row => {
+    const protein = numVal(row, 'protein_g');
+    const highProt = protein !== null && protein >= 8 ? 'high-protein' : '';
+    const isBest = row.ftPerProtein !== '' && bestValue !== null && parseFloat(row.ftPerProtein) === bestValue;
+    const bestClass = isBest ? 'best-value' : '';
+    return `<tr class="${highProt} ${bestClass}">
+       <td>${escapeHtml(row.company || '—')}</td>
+       <td>${escapeHtml(row.product || '—')}</td>
+      <td>${getTypeBadge(row.type)}</td>
+      <td class="num">${formatNum(row.fat_percent)}</td>
+      <td class="num">${formatNum(row.energy_kcal)}</td>
+      <td class="num">${formatNum(row.fat_g)}</td>
+      <td class="num">${formatNum(row.saturated_fat_g)}</td>
+      <td class="num">${formatNum(row.carbs_g)}</td>
+      <td class="num">${formatNum(row.sugars_g)}</td>
+      <td class="num ${protein !== null && protein >= 10 ? 'high-protein' : ''}">${formatNum(protein)}</td>
+      <td class="num">${formatNum(row.salt_g)}</td>
+       <td class="num" title="${escapeHtml(row.package_size_g || '')}">${formatNum(row.package_grams)}${row.package_grams ? ' g' : ''}</td>
+        <td class="num">${row.price_huf ? escapeHtml(row.price_huf) + (row.price_checked_at ? '' : ' (nem ellenőrzött)') : 'Nincs ellenőrzött ár'}</td>
+        <td>${escapeHtml(row.price_checked_at || 'Nem ellenőrzött')}</td>
+       <td>${escapeHtml(row.price_context || 'Nincs megadva')}</td>
+       <td class="num ${bestClass}">${row.ftPerProtein ? row.ftPerProtein.replace('.', ',') : '—'}</td>
+       <td>${escapeHtml(row.ingredients || 'Nincs megadva')}</td>
+       <td>${safeSource(row.source_url) ? `<a class="source" href="${escapeHtml(safeSource(row.source_url))}" target="_blank" rel="noopener" aria-label="Forrás megnyitása">Forrás</a>` : '—'}</td>
+       <td>${escapeHtml(row.notes || '—')}</td>
+    </tr>`;
+  }).join('');
+  
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (th.dataset.col === currentSort.col) {
+      th.classList.add(currentSort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    }
+  });
+}
+
+function updateStats() {
+  const filtered = allRows.filter(matchesFilter);
+  const withProtein = filtered.map(r => numVal(r, 'protein_g')).filter(v => v !== null);
+  const count = filtered.length;
+  const max = withProtein.length ? Math.max(...withProtein) : 0;
+  const avg = withProtein.length ? (withProtein.reduce((a,b)=>a+b,0)/withProtein.length).toFixed(1) : 0;
+  
+  const withPrice = filtered.filter(r => r.ftPerProtein !== '');
+  const best = withPrice.length ? Math.min(...withPrice.map(r => parseFloat(r.ftPerProtein))) : null;
+  
+  document.getElementById('countStat').textContent = `${count} termék`;
+  document.getElementById('maxProteinStat').textContent = `Max fehérje: ${max}g/100g`;
+  document.getElementById('avgProteinStat').textContent = `Átlag fehérje: ${avg}g/100g`;
+  document.getElementById('bestValueStat').textContent = best ? `Legjobb ár/fehérje: ${best.toFixed(2).replace('.',',')} Ft/g` : '';
+}
+
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (currentSort.col === col) currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+    else { currentSort.col = col; currentSort.dir = ['protein_g','energy_kcal','fat_g','carbs_g','ftPerProtein','price_huf'].includes(col) ? 'desc' : 'asc'; }
+    render();
+  });
+});
+
+document.getElementById('typeFilter').addEventListener('change', () => { render(); updateStats(); });
+document.getElementById('searchInput').addEventListener('input', () => { render(); updateStats(); });
+document.getElementById('sortSelect').addEventListener('change', (e) => {
+  const [col, dir] = e.target.value.split('-');
+  currentSort.col = col;
+  currentSort.dir = dir;
+  render();
+});
+
+loadCSV();
+</script>
+</body>
+</html>
